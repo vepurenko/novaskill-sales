@@ -63,16 +63,17 @@ function getSheet_() {
   return sheet;
 }
 
-// Apps Script отвечает Telegram редиректом, и Telegram может прислать то же
-// сообщение повторно. Запоминаем последние update_id, чтобы не писать дубли.
+// Telegram может прислать одно и то же сообщение повторно. Запоминаем
+// update_id на 6 часов, чтобы не писать дубли. Сравнение «больше последнего»
+// не годится: у разных ботов свои счётчики update_id.
 function isDuplicate_(id) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    const props = PropertiesService.getScriptProperties();
-    const last = Number(props.getProperty('LAST_UPDATE_ID') || 0);
-    if (id <= last) return true;
-    props.setProperty('LAST_UPDATE_ID', String(id));
+    const cache = CacheService.getScriptCache();
+    const key = 'upd_' + id;
+    if (cache.get(key)) return true;
+    cache.put(key, '1', 21600);
     return false;
   } finally {
     lock.releaseLock();
