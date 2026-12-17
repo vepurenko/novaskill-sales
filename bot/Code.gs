@@ -94,6 +94,9 @@ function api_(method) {
   return 'https://api.telegram.org/bot' + token + '/' + method;
 }
 
+// Ничего не возвращаем: на ответ с содержимым Apps Script отдаёт редирект 302,
+// Telegram считает его ошибкой и шлёт то же сообщение снова, задерживая очередь.
+// Без содержимого Apps Script отвечает 200, и Telegram считает сообщение доставленным.
 function ok_() {
-  return ContentService.createTextOutput('ok');
+  return;
 }
